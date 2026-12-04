@@ -318,14 +318,14 @@ function makeChannel(room, brokers, onMessage, onLink) {
     }, T.verify);
   }
 
-  // Make sure the sound is on. Some browsers start video muted when playback was not started by a click;
-  // the player is asked to unmute, and if it still reports muted the remote is told (a click on the display fixes it).
+  // Check whether the sound is on. This only READS the player's state: some browsers start a video muted when
+  // playback was not started by a click, and pause it if a script then unmutes it without a click. The remote is
+  // told, and a click on the display (which is a real click) turns the sound on.
   async function ensureSound(tk, p) {
     let muted = false;
     try {
-      if (await p.getMuted()) await p.setMuted(false);
-      if ((await p.getVolume()) < 1) await p.setVolume(1);
       muted = await p.getMuted();
+      if (!muted && (await p.getVolume()) < 1) await p.setVolume(1);
     } catch (e) {}
     if (tk !== tok) return;
     if (muted !== soundMuted) { soundMuted = muted; publish(); }
