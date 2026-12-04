@@ -27,9 +27,9 @@
 @rewind = 10
 @preload = yes
 
-Portal | https://vimeo.com/1249268579/5af15b4d43 | 00:05
-Dynamic Risk Sharing | https://vimeo.com/1247985148/3ed28ef272 | 00:05
-Recoveries | https://vimeo.com/1248382941/a835572be9 | 00:05
+Portal | https://vimeo.com/1249268579/5af15b4d43
+Dynamic Risk Sharing | https://vimeo.com/1247985148/3ed28ef272
+Recoveries | https://vimeo.com/1248382941/a835572be9
 IT Highlights | https://vimeo.com/1252632421/6d54287efd
 InfoSec Highlights | https://vimeo.com/1252632699/2639714d46
 Explainer | https://vimeo.com/1247675051/5e686e4cc4
