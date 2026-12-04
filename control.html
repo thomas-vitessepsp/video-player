@@ -268,6 +268,7 @@ function makeChannel(room, brokers, onMessage, onLink) {
       case 'loading': return 'Loading…';
       case 'ready': return 'Ready: press Play' + (s.target != null ? ' (plays to ' + fmt(s.target) + ')' : '');
       case 'playing':
+        if (s.muted) return 'Playing but MUTED: click once on the display to turn the sound on';
         if (s.mode === 'free') return 'Playing, no pauses';
         return s.target != null ? 'Playing → next stop at ' + fmt(s.target) : 'Playing to the end';
       case 'stopped': return 'Stopped at ' + fmt(s.time) + ' · stop ' + s.stopNo + ' of ' + s.stops;

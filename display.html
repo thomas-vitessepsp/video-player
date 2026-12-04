@@ -188,6 +188,7 @@ function makeChannel(room, brokers, onMessage, onLink) {
   let armed = false;       // true once someone clicked the start screen
   let retry = null;        // what to redo when the browser blocked playback
   let lastErr = '';
+  let soundMuted = false;  // true if the player is still muted after we asked it to unmute
   const players = new Map();
   let ch = null;
   const T = Object.assign({ ready: 10000, verify: 1200 }, window.__vtTiming || {});   // ms
@@ -198,7 +199,7 @@ function makeChannel(room, brokers, onMessage, onLink) {
     ch.send({
       type: 'state', armed: armed, video: cur, title: cur >= 0 ? cfg.videos[cur].title : '',
       status: status, mode: mode, stopNo: stopNo, stops: cur >= 0 ? cfg.videos[cur].stops.length : 0,
-      target: target, time: time == null ? null : time, err: lastErr
+      target: target, time: time == null ? null : time, err: lastErr, muted: soundMuted
     });
   }
 
@@ -307,6 +308,7 @@ function makeChannel(room, brokers, onMessage, onLink) {
     }
     if (tk !== tok) return;
     publish();
+    ensureSound(tk, p);
     // Some browsers refuse to start playback without saying so: check that it really started.
     setTimeout(async () => {
       if (tk !== tok || status !== 'playing') return;
@@ -314,6 +316,19 @@ function makeChannel(room, brokers, onMessage, onLink) {
       try { paused = await p.getPaused(); } catch (e) { return; }
       if (tk === tok && status === 'playing' && paused) { stopWatch(); needGesture(free); }
     }, T.verify);
+  }
+
+  // Make sure the sound is on. Some browsers start video muted when playback was not started by a click;
+  // the player is asked to unmute, and if it still reports muted the remote is told (a click on the display fixes it).
+  async function ensureSound(tk, p) {
+    let muted = false;
+    try {
+      if (await p.getMuted()) await p.setMuted(false);
+      if ((await p.getVolume()) < 1) await p.setVolume(1);
+      muted = await p.getMuted();
+    } catch (e) {}
+    if (tk !== tok) return;
+    if (muted !== soundMuted) { soundMuted = muted; publish(); }
   }
 
   // The browser would not start playback by itself: ask for one click on the display, then carry on.
@@ -432,7 +447,13 @@ function makeChannel(room, brokers, onMessage, onLink) {
     }
     if (retry) { const r = retry; retry = null; r(); }
   });
-  $('shield').addEventListener('click', goFullscreen);
+  $('shield').addEventListener('click', () => {
+    goFullscreen();
+    if (soundMuted && cur >= 0 && players.get(cur)) {
+      const pl = players.get(cur).player;
+      pl.setMuted(false).then(() => pl.getMuted()).then(m => { soundMuted = !!m; publish(); }).catch(() => {});
+    }
+  });
   document.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') goFullscreen(); });
 
