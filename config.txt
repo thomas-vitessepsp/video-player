@@ -27,13 +27,13 @@
 @rewind = 10
 @preload = yes
 
-IT Highlights | https://vimeo.com/1252632421/6d54287efd
-Portal | https://vimeo.com/1249268579/5af15b4d43
-Payment File | https://vimeo.com/1253636832/37e216ee81
-Snapsheet | https://vimeo.com/1253316700/a019f708bc | 00:09,00:12
-Risk Sharing | https://vimeo.com/1247985148/3ed28ef272
-InfoSec Highlights | https://vimeo.com/1252632699/2639714d46
-Recoveries | https://vimeo.com/1248382941/a835572be9
+IT Highlights | https://vimeo.com/1252632421/6d54287efd | 00:03.16
+Portal | https://vimeo.com/1249268579/5af15b4d43 | 00:05
+Payment File | https://vimeo.com/1253636832/37e216ee81 | 00:05
+Snapsheet | https://vimeo.com/1253316700/a019f708bc | 00:09,00:13
+Risk Sharing | https://vimeo.com/1247985148/3ed28ef272 | 00:05
+InfoSec Highlights | https://vimeo.com/1252632699/2639714d46 | 00:04.14
+Recoveries | https://vimeo.com/1248382941/a835572be9 | 00:05
 Data | https://vimeo.com/1253315625/904a0c5234
-Virtual Cards | https://vimeo.com/1253851258/88bf095fe7
+Virtual Cards | https://vimeo.com/1253851258/88bf095fe7 | 00:05
 
