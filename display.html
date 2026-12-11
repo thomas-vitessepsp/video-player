@@ -249,6 +249,16 @@ function makeChannel(room, brokers, onMessage, onLink) {
     idle.hidden = true;
   }
 
+  // Move the playhead. Vimeo never answers a seek to the position the video is already at (for example 0:00 on a
+  // video that has not played yet), so skip those, and never wait more than 1.5 s for any seek.
+  async function seekTo(pl, t) {
+    try {
+      const cur = await Promise.race([pl.getCurrentTime(), new Promise(r => setTimeout(() => r(null), 1500))]);
+      if (cur != null && Math.abs(cur - t) < 0.05) return;
+    } catch (e) {}
+    await Promise.race([pl.setCurrentTime(t).catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
+  }
+
   // ---- stop-point watcher -----------------------------------------------
   function stopWatch() { if (poll) { clearInterval(poll); poll = null; } }
 
@@ -367,7 +377,7 @@ function makeChannel(room, brokers, onMessage, onLink) {
     }
     // Selecting a video only loads it, parked on its first frame. The presenter presses Play to start.
     try { await p.player.pause(); } catch (e) {}
-    try { await p.player.setCurrentTime(0); } catch (e) {}
+    await seekTo(p.player, 0);
     if (tk !== tok) return;
     status = 'ready';
     target = nextStop(cfg.videos[cur].stops, 0);
@@ -384,7 +394,7 @@ function makeChannel(room, brokers, onMessage, onLink) {
     if (status === 'playing' && mode === 'stops' && target != null) return; // already heading to the next stop
     const tk = ++tok;
     stopWatch();
-    if (status === 'ended') { try { await players.get(cur).player.setCurrentTime(0); } catch (e) {} if (tk !== tok) return; }
+    if (status === 'ended') { await seekTo(players.get(cur).player, 0); if (tk !== tok) return; }
     await startPlaying(tk, false, false);
   }
 
@@ -408,7 +418,7 @@ function makeChannel(room, brokers, onMessage, onLink) {
     let t = 0;
     try { t = await p.getCurrentTime(); } catch (e) {}
     const nt = Math.max(0, t - cfg.rewind);
-    try { await p.setCurrentTime(nt); } catch (e) {}
+    await seekTo(p, nt);
     if (tk !== tok) return;
     if (was) {
       await startPlaying(tk, mode === 'free', true);     // keeps playing towards the same stop
@@ -423,7 +433,7 @@ function makeChannel(room, brokers, onMessage, onLink) {
     const tk = ++tok;
     stopWatch();
     stopNo = 0;
-    try { await players.get(cur).player.setCurrentTime(0); } catch (e) {}
+    await seekTo(players.get(cur).player, 0);
     if (tk !== tok) return;
     await startPlaying(tk, free, false);
   }
