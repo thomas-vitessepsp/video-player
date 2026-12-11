@@ -93,7 +93,7 @@ function parseVimeo(url) {
 }
 
 function parseConfig(text) {
-  const cfg = { room: '', brokers: [], rewind: 10, preload: true, videos: [], errors: [] };
+  const cfg = { room: '', brokers: [], rewind: 10, autoplay: 1, preload: true, videos: [], errors: [] };
   const err = (n, msg) => cfg.errors.push('config.txt line ' + n + ': ' + msg);
   text.split(/\r?\n/).forEach((raw, idx) => {
     const n = idx + 1, line = raw.trim();
@@ -106,6 +106,7 @@ function parseConfig(text) {
       else if (k === 'broker') { if (/^wss?:\/\//i.test(v)) cfg.brokers.push(v); else err(n, 'broker must start with wss://'); }
       else if (k === 'server') { /* old setting, no longer used */ }
       else if (k === 'rewind') { const x = Number(v); if (x > 0) cfg.rewind = x; else err(n, 'rewind must be a positive number'); }
+      else if (k === 'autoplay') { const x = Number(v); if (v !== '' && x >= 0) cfg.autoplay = x; else err(n, 'autoplay must be 0 or a number of seconds'); }
       else if (k === 'preload') cfg.preload = /^(yes|true|1|on)$/i.test(v);
       else err(n, 'unknown setting "' + k + '"');
       return;
@@ -266,7 +267,9 @@ function makeChannel(room, brokers, onMessage, onLink) {
   function describe(s) {
     switch (s.status) {
       case 'loading': return 'Loading…';
-      case 'ready': return 'Ready: press Play' + (s.target != null ? ' (plays to ' + fmt(s.target) + ')' : '');
+      case 'ready':
+        if (s.auto) return 'Starting…';
+        return 'Ready: press Play' + (s.target != null ? ' (plays to ' + fmt(s.target) + ')' : '');
       case 'playing':
         if (s.muted) return 'Playing but MUTED: click once on the display to turn the sound on';
         if (s.mode === 'free') return 'Playing, no pauses';

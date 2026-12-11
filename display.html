@@ -68,7 +68,7 @@ function parseVimeo(url) {
 }
 
 function parseConfig(text) {
-  const cfg = { room: '', brokers: [], rewind: 10, preload: true, videos: [], errors: [] };
+  const cfg = { room: '', brokers: [], rewind: 10, autoplay: 1, preload: true, videos: [], errors: [] };
   const err = (n, msg) => cfg.errors.push('config.txt line ' + n + ': ' + msg);
   text.split(/\r?\n/).forEach((raw, idx) => {
     const n = idx + 1, line = raw.trim();
@@ -81,6 +81,7 @@ function parseConfig(text) {
       else if (k === 'broker') { if (/^wss?:\/\//i.test(v)) cfg.brokers.push(v); else err(n, 'broker must start with wss://'); }
       else if (k === 'server') { /* old setting, no longer used */ }
       else if (k === 'rewind') { const x = Number(v); if (x > 0) cfg.rewind = x; else err(n, 'rewind must be a positive number'); }
+      else if (k === 'autoplay') { const x = Number(v); if (v !== '' && x >= 0) cfg.autoplay = x; else err(n, 'autoplay must be 0 or a number of seconds'); }
       else if (k === 'preload') cfg.preload = /^(yes|true|1|on)$/i.test(v);
       else err(n, 'unknown setting "' + k + '"');
       return;
@@ -188,6 +189,7 @@ function makeChannel(room, brokers, onMessage, onLink) {
   let armed = false;       // true once someone clicked the start screen
   let retry = null;        // what to redo when the browser blocked playback
   let lastErr = '';
+  let autoTok = -1;        // token of the select that is about to start playing by itself
   let soundMuted = false;  // true if the player is still muted after we asked it to unmute
   const players = new Map();
   let ch = null;
@@ -199,7 +201,8 @@ function makeChannel(room, brokers, onMessage, onLink) {
     ch.send({
       type: 'state', armed: armed, video: cur, title: cur >= 0 ? cfg.videos[cur].title : '',
       status: status, mode: mode, stopNo: stopNo, stops: cur >= 0 ? cfg.videos[cur].stops.length : 0,
-      target: target, time: time == null ? null : time, err: lastErr, muted: soundMuted
+      target: target, time: time == null ? null : time, err: lastErr, muted: soundMuted,
+      auto: autoTok === tok && status === 'ready'
     });
   }
 
@@ -368,7 +371,12 @@ function makeChannel(room, brokers, onMessage, onLink) {
     if (tk !== tok) return;
     status = 'ready';
     target = nextStop(cfg.videos[cur].stops, 0);
+    // "Click Play" for the presenter after a short pause. Any other command in between cancels it.
+    if (cfg.autoplay > 0) autoTok = tk;
     publish(0);
+    if (cfg.autoplay > 0) {
+      setTimeout(() => { if (tk === tok && status === 'ready') cmdPlay(); }, cfg.autoplay * 1000);
+    }
   }
 
   async function cmdPlay() {
