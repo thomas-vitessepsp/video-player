@@ -74,14 +74,10 @@
 // <shared> ------------------------------------------------------------------
 // Code shared by display.html and control.html (keep both copies identical).
 function parseTime(s) {
+  // 14   1.5   0:14   00:01.50   1:02:03.5   (seconds may have a decimal part; use a dot)
   s = String(s).trim();
-  if (!s) return NaN;
-  if (s.indexOf(':') >= 0) {
-    const p = s.split(':').map(Number);
-    if (p.some(isNaN)) return NaN;
-    return p.reduce((a, v) => a * 60 + v, 0);
-  }
-  return Number(s);
+  if (!/^(\d+:){0,2}(\d+(\.\d*)?|\.\d+)$/.test(s)) return NaN;
+  return s.split(':').reduce((acc, v) => acc * 60 + Number(v), 0);
 }
 
 function parseVimeo(url) {
@@ -180,10 +176,10 @@ function makeChannel(room, brokers, onMessage, onLink) {
   const list = $('list'), warn = $('warn'), dot = $('dot'), linkText = $('linkText');
   const nowTitle = $('nowTitle'), nowDetail = $('nowDetail');
 
-  const fmt = s => {
-    s = Math.max(0, s || 0);
-    const m = Math.floor(s / 60), r = Math.floor(s % 60);
-    return m + ':' + String(r).padStart(2, '0');
+  const fmt = s => {                       // 0:05   1:02   0:01.5   0:03.25
+    const cs = Math.round(Math.max(0, s || 0) * 100);
+    const m = Math.floor(cs / 6000), r = Math.floor((cs % 6000) / 100), f = cs % 100;
+    return m + ':' + String(r).padStart(2, '0') + (f ? '.' + String(f).padStart(2, '0').replace(/0$/, '') : '');
   };
 
   // ---- config -----------------------------------------------------------

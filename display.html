@@ -49,14 +49,10 @@
 // <shared> ------------------------------------------------------------------
 // Code shared by display.html and control.html (keep both copies identical).
 function parseTime(s) {
+  // 14   1.5   0:14   00:01.50   1:02:03.5   (seconds may have a decimal part; use a dot)
   s = String(s).trim();
-  if (!s) return NaN;
-  if (s.indexOf(':') >= 0) {
-    const p = s.split(':').map(Number);
-    if (p.some(isNaN)) return NaN;
-    return p.reduce((a, v) => a * 60 + v, 0);
-  }
-  return Number(s);
+  if (!/^(\d+:){0,2}(\d+(\.\d*)?|\.\d+)$/.test(s)) return NaN;
+  return s.split(':').reduce((acc, v) => acc * 60 + Number(v), 0);
 }
 
 function parseVimeo(url) {
@@ -195,7 +191,7 @@ function makeChannel(room, brokers, onMessage, onLink) {
   let ch = null;
   const T = Object.assign({ ready: 10000, verify: 1200 }, window.__vtTiming || {});   // ms
 
-  const nextStop = (stops, t) => { for (const s of stops) if (s > t + 0.25) return s; return null; };
+  const nextStop = (stops, t) => { for (const s of stops) if (s > t + 0.08) return s; return null; };
 
   function publish(time) {
     ch.send({
