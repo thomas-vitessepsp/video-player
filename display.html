@@ -64,7 +64,7 @@ function parseVimeo(url) {
 }
 
 function parseConfig(text) {
-  const cfg = { room: '', brokers: [], rewind: 10, autoplay: 1, preload: true, videos: [], errors: [] };
+  const cfg = { room: '', brokers: [], rewind: 5, autoplay: 1, preload: true, videos: [], errors: [] };
   const err = (n, msg) => cfg.errors.push('config.txt line ' + n + ': ' + msg);
   text.split(/\r?\n/).forEach((raw, idx) => {
     const n = idx + 1, line = raw.trim();
@@ -444,7 +444,6 @@ function makeChannel(room, brokers, onMessage, onLink) {
       case 'pause': return cmdPause();
       case 'rewind': return cmdRewind();
       case 'restart': return cmdRestart(false);
-      case 'restartfree': return cmdRestart(true);
     }
   }
 
