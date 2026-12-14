@@ -24,7 +24,7 @@
 # ====================================================================
 
 @room = vplay-k7q2m9x4tb8w
-@rewind = 10
+@rewind = 5
 @preload = yes
 
 IT Highlights | https://vimeo.com/1252632421/6d54287efd | 3.5
