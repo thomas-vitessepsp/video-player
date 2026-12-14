@@ -57,9 +57,8 @@
   <div id="now"><div id="nowTitle">—</div><div id="nowDetail"></div></div>
   <div class="grid">
     <button class="btn big wide play" id="toggle"><svg viewBox="0 0 24 24"><path id="toggleIcon" d="M8 5v14l11-7z"/></svg><span id="toggleLabel">Play</span></button>
-    <button class="btn wide" data-cmd="rewind"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg><span id="rwLabel">Rewind 5 s</span></button>
     <button class="btn" data-cmd="restart"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>From the beginning</button>
-    <button class="btn" data-cmd="restartfree"><svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>From the beginning, no pause</button>
+    <button class="btn" data-cmd="rewind"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg><span id="rwLabel">Rewind 5 s</span></button>
   </div>
 </div>
 
@@ -316,7 +315,7 @@ function makeChannel(room, brokers, onMessage, onLink) {
   });
   document.querySelectorAll('[data-cmd]').forEach(b => b.addEventListener('click', () => {
     send(b.dataset.cmd);
-    if (b.dataset.cmd === 'restart' || b.dataset.cmd === 'restartfree') { optPlaying = true; render(); }
+    if (b.dataset.cmd === 'restart') { optPlaying = true; render(); }
   }));
   $('link').addEventListener('click', () => ch.send({ type: 'cmd', cmd: 'hello' }));
 
